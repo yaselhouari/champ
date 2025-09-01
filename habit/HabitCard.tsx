@@ -1,26 +1,22 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-
-export interface IHabit{
-  id: number;
-  title: string;
-  cue: string;
-  routine: string;
-  reward: string;
+import { IHabit } from "../lib/repositories/habits";
+type Props = {
+  habit: IHabit;
+  onDelete: (id: number) => void;
 }
-
-const HabitCard = ({ habit }: { habit: IHabit }) => {
+const Habit = ({ habit, onDelete }: Props) => {
   return (
-    <View key={habit.id} style={styles.card}>
-      <Text style={styles.title}>{habit.title}</Text>
-      <Text style={styles.detail}>✨ Cue: {habit.cue}</Text>
-      <Text style={styles.detail}>🔁 Routine: {habit.routine}</Text>
-      <Text style={styles.detail}>🏆 Reward: {habit.reward}</Text>
+    <View key={habit?.id} style={styles.card}>
+      <Text style={styles.title}>{habit?.name}</Text>
+      <Text style={styles.detail}>✨ Cue: {habit?.cue}</Text>
+      <Text style={styles.detail}>🔁 Routine: {habit?.routine}</Text>
+      <Text style={styles.detail}>🏆 Reward: {habit?.reward}</Text>
     </View>
   );
 };
 
-export default HabitCard;
+export default Habit;
 
 const styles = StyleSheet.create({
   card: {

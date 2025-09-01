@@ -3,7 +3,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { View, Text, StyleSheet, FlatList, Pressable, Alert, Platform } from "react-native";
 import HabitAddForm, { HabitAddFormPayload } from "./HabitAddForm";
 import { createHabitsRepo, HabitsRepo, IHabit } from "../lib/repositories/habits";
-import HabitCard from "./Habit";
+import HabitCard from "./HabitCard";
 
 export default function HabitsList() {
   const [repo, setRepo] = useState<HabitsRepo | null>(null);
