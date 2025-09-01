@@ -9,13 +9,8 @@ const HabitsList =  () => {
     const fetchData = async () => {
       const store: any = await createHabitStore();
       await store.init();
-      await store.clear();
-      await store.add({ "id": 1, "title": "Wake Up at 7 AM", "cue": "Alarm", "routine": "Get out of bed", "reward": "Fresh start" });
-      await store.add({ "id": 2, "title": "Exercise 30 mins", "cue": "Shoes at the door", "routine": "Workout outside", "reward": "Shower + energy" });
-      await store.add({ "id": 3, "title": "Read 20 pages", "cue": "Book on the table", "routine": "Read before bed", "reward": "Relaxation" });
       let tempHabits = await store.all();
       setHabits(tempHabits);
-      console.log('habits: ', tempHabits);
     };
     fetchData();
   }, []);
