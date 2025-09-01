@@ -10,7 +10,6 @@ type Props = {
 const Habit = ({ habit, onDelete }: Props) => {
   return (
     <View style={styles.card}>
-      {/* Top-right red X */}
       <Pressable
         style={styles.deleteBtn}
         onPress={() => onDelete(habit.id!)}
@@ -48,9 +47,9 @@ const styles = StyleSheet.create({
     top: 8,
     right: 8,
     backgroundColor: "#FDECEA",
-    borderRadius: 12,
+    borderRadius: 20,
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 6,
     borderWidth: 1,
     borderColor: "#F5C2C0",
     zIndex: 10,                 // keep above other content
