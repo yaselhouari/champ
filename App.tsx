@@ -1,8 +1,18 @@
-import HabitsList from './HabitsList';
-//import { createHabitStore } from './storage';
+import { NavigationContainer } from '@react-navigation/native';
+import * as React from "react";
+import "react-native-gesture-handler";
+import HabitsScreen from "./HabitsScreen";
+import { createDrawerNavigator } from "@react-navigation/drawer";
+import HomeScreen from './HomeScreen';
+const Drawer = createDrawerNavigator();
 
 export default function App() {
-  return (
-    <HabitsList />
+ return (
+    <NavigationContainer>
+      <Drawer.Navigator initialRouteName="Home">
+        <Drawer.Screen name="Home" component={HomeScreen} />
+        <Drawer.Screen name="Habits" component={HabitsScreen} />
+      </Drawer.Navigator>
+    </NavigationContainer>
   );
 }

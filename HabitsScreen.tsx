@@ -11,7 +11,7 @@ import Habit, { IHabit } from "./Habit";
 import { createHabitStore } from "./storage";
 import HabitAddForm, { HabitAddFormPayload } from "./HabitAddForm";
 
-const HabitsList = () => {
+const HabitsScreen = () => {
   const [habits, setHabits] = useState<IHabit[]>([]);
   const [store, setStore] = useState<any>(null);
   const [open, setOpen] = useState(false);
@@ -96,7 +96,7 @@ const HabitsList = () => {
   );
 };
 
-export default HabitsList;
+export default HabitsScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
