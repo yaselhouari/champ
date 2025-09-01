@@ -15,6 +15,7 @@ export interface HabitStore {
   all(): Promise<Habit[]>;
   add(h: Omit<Habit, "id" | "createdAt" | "updatedAt">): Promise<void>;
   clear(): Promise<void>;
+  remove(id: number | string): Promise<void>;
 }
 
 export async function createHabitStore(): Promise<HabitStore> {
@@ -36,6 +37,10 @@ export async function createHabitStore(): Promise<HabitStore> {
       async clear() {
         await set(KEY, []);
       },
+      async remove(id) {
+        const list = ((await get(KEY)) ?? []) as Habit[];
+        await set(KEY, list.filter((h) => h.id !== id));
+      }
     };
   } else {
     const SQLite = await import("expo-sqlite");
@@ -84,6 +89,9 @@ export async function createHabitStore(): Promise<HabitStore> {
             updatedAt INTEGER
           );
         `);
+      },
+      async remove(id) {
+        await db.runAsync("DELETE FROM habits WHERE id = ?", [id]);
       },
     };
   }
