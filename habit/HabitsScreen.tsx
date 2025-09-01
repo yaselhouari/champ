@@ -1,11 +1,9 @@
 // screens/HabitsList.tsx
 import React, { useEffect, useState, useCallback } from "react";
-import { View, Text, StyleSheet, FlatList, Pressable, Alert } from "react-native";
+import { View, Text, StyleSheet, FlatList, Pressable, Alert, Platform } from "react-native";
 import HabitAddForm, { HabitAddFormPayload } from "./HabitAddForm";
 import { createHabitsRepo, HabitsRepo, IHabit } from "../lib/repositories/habits";
 import HabitCard from "./Habit";
-
-// If you had a separate Habit card component, import it here; for now render inline
 
 export default function HabitsList() {
   const [repo, setRepo] = useState<HabitsRepo | null>(null);
@@ -17,7 +15,7 @@ export default function HabitsList() {
     await r.init();
     const rows = await r.all();
     setRepo(r);
-    setHabits([...rows]); // ensure new array ref
+    setHabits([...rows]); 
   }, [repo]);
 
   useEffect(() => { load(); }, [load]);
@@ -41,7 +39,7 @@ export default function HabitsList() {
       { text: "Yes", style: "destructive", onPress: async () => { await repo.remove(id); await load(); } },
     ]);
   };
-  console.log('habits:', habits);
+
   return (
     <View style={styles.container}>
       <Text style={styles.header}>My Habits</Text>
@@ -53,7 +51,7 @@ export default function HabitsList() {
       <FlatList
         data={habits}
         keyExtractor={(it) => String(it.id)}
-        renderItem={({ item }: { item: IHabit }) => <HabitCard item={item} onDelete={onDelete} />}
+        renderItem={({ item }: { item: any }) => <HabitCard habit={item} onDelete={onDelete} />}
         contentContainerStyle={styles.list}
       />
 
