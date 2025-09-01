@@ -1,26 +1,42 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, Text, StyleSheet, FlatList } from "react-native";
+import Habit, { IHabit } from "./Habit";
 
 const HabitsList = () => {
-    const habits = [
-        {id: 1, title: "Habit 1", cue: "Cue 1", routine: "Routine 1", reward: "Reward 1"},
-        {id: 2, title: "Habit 2", cue: "Cue 2", routine: "Routine 2", reward: "Reward 2"},
-        {id: 3, title: "Habit 3", cue: "Cue 3", routine: "Routine 3", reward: "Reward 3"},
-    ];
-    return (
-        <View>
-            <Text>This is the list of habits to build:</Text>
-            {habits.map(habit => (
-                <View key={habit.id} style={{marginBottom: 20}}>
-                    <Text>{habit.title}</Text>
-                    <Text>Cue: {habit.cue}</Text>
-                    <Text>Routine: {habit.routine}</Text>
-                    <Text>Reward: {habit.reward}</Text>
-                </View>
-            ))}
-            
-        </View>
-    );
-}
+  const habits: IHabit[] = [
+    { id: 1, title: "Wake Up at 7 AM", cue: "Alarm", routine: "Get out of bed", reward: "Fresh start" },
+    { id: 2, title: "Exercise 30 mins", cue: "Shoes at the door", routine: "Workout outside", reward: "Shower + energy" },
+    { id: 3, title: "Meditate 10 mins", cue: "Cushion ready", routine: "Focus on breath", reward: "Calm mind" },
+  ];
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.header}>My Daily Habits</Text>
+      <FlatList
+        data={habits}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => <Habit habit={item} />}
+        contentContainerStyle={styles.list}
+      />
+    </View>
+  );
+};
 
 export default HabitsList;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 16,
+  },
+  header: {
+    fontSize: 22,
+    fontWeight: "700",
+    marginBottom: 16,
+    color: "#333",
+    textAlign: "center",
+  },
+  list: {
+    gap: 12, // spacing between habit cards
+  },
+});
