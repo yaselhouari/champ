@@ -1,77 +1,47 @@
-import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  Pressable,
-  Alert
-} from "react-native";
-import HabitCard, { IHabit } from "./HabitCard";
-import { createHabitStore } from "../lib/storage";
+// screens/HabitsList.tsx
+import React, { useEffect, useState, useCallback } from "react";
+import { View, Text, StyleSheet, FlatList, Pressable, Alert } from "react-native";
 import HabitAddForm, { HabitAddFormPayload } from "./HabitAddForm";
+import { createHabitsRepo, HabitsRepo, IHabit } from "../lib/repositories/habits";
+import HabitCard from "./Habit";
 
-const HabitsScreen = () => {
+// If you had a separate Habit card component, import it here; for now render inline
+
+export default function HabitsList() {
+  const [repo, setRepo] = useState<HabitsRepo | null>(null);
   const [habits, setHabits] = useState<IHabit[]>([]);
-  const [store, setStore] = useState<any>(null);
   const [open, setOpen] = useState(false);
 
-  const fetchData = async () => {
-    const s = store ?? (await createHabitStore());
-    await s.init();
-    const temp = await s.all();
-    setStore(s);
-    setHabits(temp);
+  const load = useCallback(async () => {
+    const r = repo ?? (await createHabitsRepo());
+    await r.init();
+    const rows = await r.all();
+    setRepo(r);
+    setHabits([...rows]); // ensure new array ref
+  }, [repo]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const onCreate = async (data: HabitAddFormPayload) => {
+    if (!repo) return;
+    await repo.add(data);
+    await load();
   };
 
-  useEffect(() => {
-    fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleCreate = async (data: HabitAddFormPayload) => {
-    if (!store) return;
-    await store.add(data);
-    await fetchData();
+  const onDelete = (id: number | string) => {
+    if (!repo) return;
+    // Platform-friendly confirmation (web uses confirm)
+    if (typeof window !== "undefined" && (window as any).confirm && Platform.OS === "web") {
+      if (!(window as any).confirm("Delete this habit?")) return;
+      repo.remove(id).then(load);
+      return;
+    }
+    Alert.alert("Delete Habit", "Are you sure you want to delete this habit?", [
+      { text: "No", style: "cancel" },
+      { text: "Yes", style: "destructive", onPress: async () => { await repo.remove(id); await load(); } },
+    ]);
   };
-
-  const handleDelete = (id: string | number) => {
-    //if (!store) return;
-    Alert.alert(
-        "Delete Habit",
-        "Are you sure you want to delete this habit?",
-        [
-        {
-            text: "No",
-            style: "cancel", // just closes the alert
-        },
-        {
-            text: "Yes",
-            style: "destructive",
-            onPress: async () => {
-            await store.remove(id);
-            await fetchData();
-            },
-        },
-        ]
-    );
-  };
-
-  const renderItem = ({ item }: { item: IHabit }) => (
-    <View style={styles.habitCard}>
-      <Pressable
-        style={styles.deleteBtn}
-        onPress={() => handleDelete(item.id)}
-        hitSlop={10}
-      >
-        <Text style={styles.deleteBtnText}>✕</Text>
-      </Pressable>
-
-      {/* Your existing habit card content */}
-      <HabitCard habit={item} />
-    </View>
-  );
-
+  console.log('habits:', habits);
   return (
     <View style={styles.container}>
       <Text style={styles.header}>My Habits</Text>
@@ -82,71 +52,26 @@ const HabitsScreen = () => {
 
       <FlatList
         data={habits}
-        keyExtractor={(item) => String(item.id)}
-        renderItem={renderItem}
+        keyExtractor={(it) => String(it.id)}
+        renderItem={({ item }: { item: IHabit }) => <HabitCard item={item} onDelete={onDelete} />}
         contentContainerStyle={styles.list}
       />
 
-      <HabitAddForm
-        visible={open}
-        onClose={() => setOpen(false)}
-        onSubmit={handleCreate}
-      />
+      <HabitAddForm visible={open} onClose={() => setOpen(false)} onSubmit={onCreate} />
     </View>
   );
-};
-
-export default HabitsScreen;
+}
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
-  header: {
-    fontSize: 22,
-    fontWeight: "700",
-    marginBottom: 16,
-    color: "#333",
-    textAlign: "center",
-  },
+  header: { fontSize: 22, fontWeight: "700", marginBottom: 16, color: "#333", textAlign: "center" },
+  addBtn: { alignSelf: "center", paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: "#ddd" },
+  addBtnText: { fontWeight: "600" },
   list: { gap: 12, marginTop: 16 },
 
-  addBtn: {
-    alignSelf: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#ddd",
-  },
-  addBtnText: { fontWeight: "600" },
-
-  // Card wrapper to position the red X
-  habitCard: {
-    position: "relative",
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 12,
-    backgroundColor: "#fff",
-    padding: 12,
-    overflow: "hidden",
-  },
-
-  // Top-left red X delete button
-  deleteBtn: {
-    position: "absolute",
-    top: 6,
-    left: 6,
-    backgroundColor: "#FDECEA",
-    borderRadius: 24,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    zIndex: 1,
-    borderWidth: 1,
-    borderColor: "#F5C2C0",
-  },
-  deleteBtnText: {
-    color: "#B00020",
-    fontSize: 14,
-    fontWeight: "bold",
-    lineHeight: 16,
-  },
+  card: { position: "relative", borderWidth: 1, borderColor: "#ddd", borderRadius: 12, padding: 12, backgroundColor: "#fff" },
+  xBtn: { position: "absolute", top: 6, left: 6, backgroundColor: "#FDECEA", borderRadius: 12, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: "#F5C2C0" },
+  xBtnText: { color: "#B00020", fontSize: 14, fontWeight: "bold", lineHeight: 16 },
+  name: { fontSize: 16, fontWeight: "700", marginBottom: 4 },
+  meta: { color: "#666" },
 });
