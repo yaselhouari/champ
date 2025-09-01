@@ -62,7 +62,10 @@ export async function createHabitStore(): Promise<HabitStore> {
       async init() { /* already initialized */ },
       async all() {
         try {
-          return await db.getAllAsync<Habit>("SELECT * FROM habits");
+          return await db.getAllAsync<Habit>(
+            `SELECT * FROM habits
+            ORDER BY updatedAt DESC, createdAt DESC`
+          );
         } catch (error) {
           console.error("Error fetching habits:", error);
           return [];

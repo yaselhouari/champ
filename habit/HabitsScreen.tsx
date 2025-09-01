@@ -7,8 +7,8 @@ import {
   Pressable,
   Alert
 } from "react-native";
-import Habit, { IHabit } from "./Habit";
-import { createHabitStore } from "../storage";
+import HabitCard, { IHabit } from "./HabitCard";
+import { createHabitStore } from "../lib/storage";
 import HabitAddForm, { HabitAddFormPayload } from "./HabitAddForm";
 
 const HabitsScreen = () => {
@@ -68,7 +68,7 @@ const HabitsScreen = () => {
       </Pressable>
 
       {/* Your existing habit card content */}
-      <Habit habit={item} />
+      <HabitCard habit={item} />
     </View>
   );
 

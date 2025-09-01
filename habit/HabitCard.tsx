@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 
-export interface IHabit {
+export interface IHabit{
   id: number;
   title: string;
   cue: string;
@@ -9,7 +9,7 @@ export interface IHabit {
   reward: string;
 }
 
-const Habit = ({ habit }: { habit: IHabit }) => {
+const HabitCard = ({ habit }: { habit: IHabit }) => {
   return (
     <View key={habit.id} style={styles.card}>
       <Text style={styles.title}>{habit.title}</Text>
@@ -20,7 +20,7 @@ const Habit = ({ habit }: { habit: IHabit }) => {
   );
 };
 
-export default Habit;
+export default HabitCard;
 
 const styles = StyleSheet.create({
   card: {
