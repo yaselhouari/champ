@@ -1,7 +1,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import * as React from "react";
 import "react-native-gesture-handler";
-import HabitsScreen from "./HabitsScreen";
+import HabitsScreen from "./habit/HabitsScreen";
 import { createDrawerNavigator } from "@react-navigation/drawer";
 import HomeScreen from './HomeScreen';
 const Drawer = createDrawerNavigator();

@@ -8,7 +8,7 @@ import {
   Alert
 } from "react-native";
 import Habit, { IHabit } from "./Habit";
-import { createHabitStore } from "./storage";
+import { createHabitStore } from "../storage";
 import HabitAddForm, { HabitAddFormPayload } from "./HabitAddForm";
 
 const HabitsScreen = () => {
