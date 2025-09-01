@@ -11,6 +11,7 @@ const HabitsList =  () => {
       await store.init();
       let tempHabits = await store.all();
       setHabits(tempHabits);
+      console.log('habits: ', tempHabits);
     };
     fetchData();
   }, []);

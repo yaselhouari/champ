@@ -6,17 +6,14 @@ type Habit = {
   cue: string;
   routine: string;
   reward: string;
+  createdAt: number;   // timestamp (Date.now())
+  updatedAt: number;   // timestamp (Date.now())
 };
-
-if (Platform.OS === "web") {
-  // Web: IndexedDB via idb-keyval
-  import("idb-keyval").then(({ get, set }) => {});
-}
 
 export interface HabitStore {
   init(): Promise<void>;
   all(): Promise<Habit[]>;
-  add(h: Habit): Promise<void>;
+  add(h: Omit<Habit, "id" | "createdAt" | "updatedAt">): Promise<void>;
   clear(): Promise<void>;
 }
 
@@ -24,27 +21,38 @@ export async function createHabitStore(): Promise<HabitStore> {
   if (Platform.OS === "web") {
     const { get, set } = await import("idb-keyval");
     const KEY = "habits";
+
     return {
       async init() { /* no-op */ },
-      async all() { return (await get(KEY)) ?? []; },
+      async all() {
+        return (await get(KEY)) ?? [];
+      },
       async add(h) {
         const list = ((await get(KEY)) ?? []) as Habit[];
-        list.push({ ...h, id: crypto.randomUUID() });
+        const now = Date.now();
+        list.push({ ...h, id: crypto.randomUUID(), createdAt: now, updatedAt: now });
         await set(KEY, list);
       },
       async clear() {
         await set(KEY, []);
-      }
+      },
     };
   } else {
     const SQLite = await import("expo-sqlite");
     const db = SQLite.openDatabaseSync("habits.db");
+
     await db.execAsync(`
       CREATE TABLE IF NOT EXISTS habits(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT, cue TEXT, routine TEXT, reward TEXT
+        name TEXT,
+        cue TEXT,
+        routine TEXT,
+        reward TEXT,
+        createdAt INTEGER,
+        updatedAt INTEGER
       );
     `);
+
     return {
       async init() { /* already initialized */ },
       async all() {
@@ -56,27 +64,27 @@ export async function createHabitStore(): Promise<HabitStore> {
         }
       },
       async add(h) {
+        const now = Date.now();
         await db.runAsync(
-          "INSERT INTO habits (name, cue, routine, reward) VALUES (?, ?, ?, ?)",
-          [h.name, h.cue, h.routine, h.reward]
+          `INSERT INTO habits (name, cue, routine, reward, createdAt, updatedAt) 
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [h.name, h.cue, h.routine, h.reward, now, now]
         );
       },
       async clear() {
+        await db.execAsync(`DROP TABLE IF EXISTS habits;`);
         await db.execAsync(`
-            DROP TABLE IF EXISTS habits;
-        `);
-
-        await db.execAsync(`
-            CREATE TABLE IF NOT EXISTS habits (
+          CREATE TABLE IF NOT EXISTS habits(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT,
             cue TEXT,
             routine TEXT,
-            reward TEXT
-            );
+            reward TEXT,
+            createdAt INTEGER,
+            updatedAt INTEGER
+          );
         `);
-      }
-      
+      },
     };
   }
 }
