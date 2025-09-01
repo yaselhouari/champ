@@ -1,8 +1,24 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { View, Text, StyleSheet, FlatList } from "react-native";
 import Habit, { IHabit } from "./Habit";
-import habits from "./HaibtDummy.json";
-const HabitsList = () => {
+import { createHabitStore } from "./storage";
+ 
+const HabitsList =  () => {
+  const [habits, setHabits] = React.useState<IHabit[]>([]);
+  useEffect(() => {
+    const fetchData = async () => {
+      const store: any = await createHabitStore();
+      await store.init();
+      await store.clear();
+      await store.add({ "id": 1, "title": "Wake Up at 7 AM", "cue": "Alarm", "routine": "Get out of bed", "reward": "Fresh start" });
+      await store.add({ "id": 2, "title": "Exercise 30 mins", "cue": "Shoes at the door", "routine": "Workout outside", "reward": "Shower + energy" });
+      await store.add({ "id": 3, "title": "Read 20 pages", "cue": "Book on the table", "routine": "Read before bed", "reward": "Relaxation" });
+      let tempHabits = await store.all();
+      setHabits(tempHabits);
+      console.log('habits: ', tempHabits);
+    };
+    fetchData();
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -35,3 +51,4 @@ const styles = StyleSheet.create({
     gap: 12, // spacing between habit cards
   },
 });
+
