@@ -3,7 +3,7 @@ import * as React from "react";
 import "react-native-gesture-handler";
 import HabitsScreen from "./habit/HabitsScreen";
 import { createDrawerNavigator } from "@react-navigation/drawer";
-import HomeScreen from './HomeScreen';
+import HomeScreen from './home/HomeScreen';
 const Drawer = createDrawerNavigator();
 
 export default function App() {
